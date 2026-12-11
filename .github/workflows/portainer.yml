@@ -13,7 +13,11 @@ jobs:
     env:
       URL: ${{ secrets.PORTAINER_URL }}
       KEY: ${{ secrets.PORTAINER_TOKEN }}
-      WEBHOOK: ${{ secrets.APPOINTMENT_WEBHOOK }}
+      # Runtime secrets for the stack. Each one replaces the Portainer value when set and
+      # leaves the Portainer value alone when empty. Read in jq via $ENV, never echoed.
+      APPOINTMENT_WEBHOOK: ${{ secrets.APPOINTMENT_WEBHOOK }}
+      STAFF_BOOKING_URL: ${{ secrets.STAFF_BOOKING_URL }}
+      STAFF_BOOKING_SECRET: ${{ secrets.STAFF_BOOKING_SECRET }}
       ENDPOINT: ${{ vars.PORTAINER_ENDPOINT_ID }}
       STACK: chivacare-com
     steps:
@@ -36,12 +40,15 @@ jobs:
           STACKS=$(api "$URL/api/stacks")
           ID=$(echo "$STACKS" | jq -r --arg n "$STACK" '.[] | select(.Name == $n) | .Id' | head -1)
           # Keep env vars set in Portainer (redeploy replaces the list). A new SITE_VERSION per commit
-          # makes compose rebuild instead of reusing the old image; the webhook secret wins when set.
-          ENV=$(echo "$STACKS" | jq -c --arg n "$STACK" --arg v "${{ github.sha }}" --arg w "$WEBHOOK" '
-            ([.[] | select(.Name == $n) | .Env // []] | first // [])
-            | map(select(.name != "SITE_VERSION" and ($w == "" or .name != "APPOINTMENT_WEBHOOK")))
+          # makes compose rebuild instead of reusing the old image; each non-empty secret wins over
+          # the Portainer value of the same name.
+          ENV=$(echo "$STACKS" | jq -c --arg n "$STACK" --arg v "${{ github.sha }}" '
+            [$ENV | {APPOINTMENT_WEBHOOK, STAFF_BOOKING_URL, STAFF_BOOKING_SECRET}
+              | to_entries[] | select((.value // "") != "") | {name: .key, value}] as $set
+            | ([.[] | select(.Name == $n) | .Env // []] | first // [])
+            | map(select(.name as $k | $k != "SITE_VERSION" and all($set[]; .name != $k)))
             + [{name: "SITE_VERSION", value: $v}]
-            + (if $w == "" then [] else [{name: "APPOINTMENT_WEBHOOK", value: $w}] end)')
+            + $set')
           if [ -z "$ID" ]; then
             api -X POST "$URL/api/stacks/create/standalone/repository?endpointId=$ENDPOINT" -d "$(jq -n \
               --arg n "$STACK" --arg repo "${{ github.server_url }}/${{ github.repository }}" --argjson env "$ENV" \
