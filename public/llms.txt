@@ -2,7 +2,7 @@
 
 > Brain clinic, physical therapy clinic and TMS brain center in Chiang Mai, Thailand. Treats brain conditions, migraine, stroke, chronic pain and office syndrome, led by specialist neurologists and rehabilitation physicians.
 
-The site is in Thai under `/th/` and English under `/en/` (some English pages fall back to Thai text). A full list of pages is in the [sitemap](https://www.chivacare.com/sitemap.xml).
+The site is in Thai under `/th/` and English under `/en/`. A full list of pages is in the [sitemap](https://www.chivacare.com/sitemap.xml).
 
 ## Main pages
 

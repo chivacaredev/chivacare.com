@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, expect, test } from 'bun:test';
+import { existsSync } from 'node:fs';
 import type { Subprocess } from 'bun';
 
 // Fake Discord webhook that records what the server forwards.
@@ -34,6 +35,18 @@ test('forwards a valid appointment to Discord without pings', async () => {
   expect(msg.allowed_mentions).toEqual({ parse: [] });
   expect(msg.embeds[0].title).toContain('Somchai');
   expect(msg.embeds[0].fields.some((f: any) => f.value === '2026-11-01')).toBe(true);
+});
+
+// Needs a build: `bun run build` first.
+test.if(existsSync('dist/en'))('an old slug redirects to the current page of that id', async () => {
+  const get = (p: string) => fetch(base + p, { redirect: 'manual' });
+  const res = await get('/en/services/17/' + encodeURIComponent('โรคไมเกรน'));
+  expect(res.status).toBe(301);
+  expect(res.headers.get('location')).toBe('/en/services/17/Migraine/');
+  expect((await get(res.headers.get('location')!)).status).toBe(200);
+  expect((await get('/en/services/all/1/old/')).status).toBe(301);
+  expect((await get('/en/services/99999/x')).status).toBe(404);
+  expect((await get('/en/services/%2e%2e/x')).status).toBe(404);
 });
 
 test('rejects invalid input', async () => {

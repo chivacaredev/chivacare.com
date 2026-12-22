@@ -18,6 +18,12 @@ python scripts/import-sql.py <cp392652_chivacare_db.sql>            # tables -> 
 python scripts/copy-uploads.py <legacy site root>/chivacare.com      # referenced images -> public/assets/
 ```
 
+English text lives in `src/data/en.json` (`table → id → field_en`) and is not touched by the import. After adding or changing Thai content, add its English there, then check every `/en` page; this also refreshes `docs/en-checklist.md`:
+
+```sh
+bun run build && python scripts/check-en.py
+```
+
 ## Forms
 
 The site is static, so the forms post JSON to an external endpoint set at build time:

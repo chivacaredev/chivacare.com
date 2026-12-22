@@ -51,7 +51,7 @@ const STRINGS = {
     home: 'Home',
     readMore: 'Read more >>>',
     bookAppointment: 'Book an appointment',
-    makeAppointment: 'Appointment',
+    makeAppointment: 'Book a visit',
     orderMedicine: 'Order medicine',
     contactUs: 'Contact us',
     freeConsult: 'Free consultation',

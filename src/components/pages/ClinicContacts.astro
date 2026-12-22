@@ -1,8 +1,10 @@
 ---
 /** Social/phone icon links from the legacy contactus view (.social-icon spans). */
 import { site, theme } from '../../lib/db';
+import type { Lang } from '../../lib/i18n';
 
 interface Props {
+  lang: Lang;
   /** Which links to show; defaults to all four, as on the contact page. */
   only?: ('fb' | 'yt' | 'line' | 'tel')[];
   class?: string;
@@ -11,9 +13,9 @@ interface Props {
 const CLINIC_PHONE = '+66(0) 96-980-0126';
 const CLINIC_TEL = 'tel:+66969800126';
 
-const { only, class: className } = Astro.props;
+const { lang, only, class: className } = Astro.props;
 const links = [
-  { key: 'fb', icon: 'icon-fb.png', href: site.link_facebook, label: 'ChivaCare ชีวาแคร์', external: true },
+  { key: 'fb', icon: 'icon-fb.png', href: site.link_facebook, label: lang === 'th' ? 'ChivaCare ชีวาแคร์' : 'ChivaCare', external: true },
   { key: 'yt', icon: 'icon-yt.png', href: site.link_youtube, label: 'ChivaCare Channel', external: true },
   { key: 'line', icon: 'icon-line.png', href: site.link_lineid, label: '@chivacare', external: true },
   { key: 'tel', icon: 'icon-call.png', href: CLINIC_TEL, label: CLINIC_PHONE, external: false },

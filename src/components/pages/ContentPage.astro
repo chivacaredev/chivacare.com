@@ -12,14 +12,17 @@ interface Props {
 }
 
 const { lang, content } = Astro.props;
+// The Thai columns of `contents` have no _th suffix, so pick() does not apply.
+const text = (field: string) => String((lang === 'en' && content[`${field}_en`]) || (content[field] ?? ''));
+const title = text('title');
 ---
 
-<Layout lang={lang} title={content.title} description={content.description} keywords={content.title}>
-  <Breadcrumb lang={lang} items={[{ label: content.title }]} />
+<Layout lang={lang} title={title} description={text('description')} keywords={title}>
+  <Breadcrumb lang={lang} items={[{ label: title }]} />
   <section class="container-site pb-12">
-    <h3 class="text-2xl font-normal capitalize">{content.title}</h3>
+    <h3 class="text-2xl font-normal capitalize">{title}</h3>
     <hr class="my-5 border-gray-200" />
-    <div class="prose-legacy text-justify" set:html={content.detail} />
+    <div class="prose-legacy text-justify" set:html={text('detail')} />
     {content.is_form_contact === 'A' && <ContactForm lang={lang} page={`content/${content.id}`} />}
   </section>
 </Layout>

@@ -39,12 +39,13 @@ export function servicesOf(opts: { categoryId: number; subcategoryId?: number; n
  * Zend_Db_Select builds `cat = 5 AND title LIKE t0 OR title LIKE t1 ... OR title LIKE tn AND status = 'A'`
  * without grouping, so with several tags the later tags match services of any category.
  * We keep that live behaviour, but only list active services (inactive ones have no page).
- * MySQL LIKE with a *_ci collation is case-insensitive. English falls back to Thai like pick().
+ * MySQL LIKE with a *_ci collation is case-insensitive. Matching uses the Thai columns (tags are
+ * Thai), so both languages show the same programs.
  */
-export function programsFor(service: Row, lang: Lang) {
+export function programsFor(service: Row) {
   if (Number(service.category_id) === 5) return [];
-  const tags = pick(service, 'tag', lang).split(',');
-  const like = (s: Row, tag: string) => pick(s, 'title', lang).toLowerCase().includes(tag.toLowerCase());
+  const tags = pick(service, 'tag', 'th').split(',');
+  const like = (s: Row, tag: string) => pick(s, 'title', 'th').toLowerCase().includes(tag.toLowerCase());
   const rows = listable();
   if (tags.length === 1) return rows.filter((s) => Number(s.category_id) === 5 && like(s, tags[0]));
   return rows.filter(

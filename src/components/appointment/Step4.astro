@@ -32,9 +32,12 @@ const kindMsg: Record<string, string> = { number: s.invalidNumber, id: s.invalid
 
 // For the booking summary shown when online submission is unavailable.
 const names = Object.fromEntries(getTeams().map((t) => [String(t.id), pick(t, 'title', lang)]));
+// Sent with the booking: staff see the Thai name whichever language the visitor used.
+const staffNames = Object.fromEntries(getTeams().map((t) => [String(t.id), pick(t, 'title', 'th')]));
 const services = Object.fromEntries(SERVICES.map((o) => [o.value, o[lang]]));
 const config = JSON.stringify({
   names,
+  staffNames,
   services,
   pickForMe: s.recommendedDoctor,
   submitting: s.submitting,
@@ -133,6 +136,7 @@ const config = JSON.stringify({
   const form = document.getElementById('appt-step4') as HTMLFormElement;
   const cfg = JSON.parse(form.dataset.config ?? '{}') as {
     names: Record<string, string>;
+    staffNames: Record<string, string>;
     services: Record<string, string>;
     pickForMe: string;
     submitting: string;
@@ -219,7 +223,7 @@ const config = JSON.stringify({
       is_services: saved.step1?.is_services ?? '',
       is_physician: saved.step2?.is_physician ?? '',
       physician: saved.step2?.physician ?? '',
-      physician_name: saved.step2?.physician ? (cfg.names[saved.step2.physician] ?? '') : '',
+      physician_name: saved.step2?.physician ? (cfg.staffNames[saved.step2.physician] ?? '') : '',
       is_date: saved.step3?.is_date ?? '',
       is_time: saved.step3?.is_time ?? '',
       is_remark: saved.step3?.is_remark ?? '',
