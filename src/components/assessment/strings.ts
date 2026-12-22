@@ -34,10 +34,10 @@ export const A = {
 
 /** Legacy Assessment::$defaultAnswers, used when a question has no answers of its own. */
 export const DEFAULT_ANSWERS = [
-  { title_th: 'ไม่มีเลย', title_en: '', score: 0 },
-  { title_th: 'บางวัน', title_en: '', score: 1 },
-  { title_th: 'เป็นบ่อย', title_en: '', score: 2 },
-  { title_th: 'ทุกวัน', title_en: '', score: 3 },
+  { title_th: 'ไม่มีเลย', title_en: 'Not at all', score: 0 },
+  { title_th: 'บางวัน', title_en: 'Some days', score: 1 },
+  { title_th: 'เป็นบ่อย', title_en: 'Often', score: 2 },
+  { title_th: 'ทุกวัน', title_en: 'Every day', score: 3 },
 ];
 
 /** Legacy $percentageThresholds: case => minimum score percentage (inclusive). */

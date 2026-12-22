@@ -138,6 +138,16 @@ function file(pathname: string) {
   return new Response(Bun.file(target), { headers });
 }
 
+/** Slugs come from titles and are cosmetic: /en/blog/12/<old slug> redirects to that id's current page. */
+function renamedSlug(pathname: string) {
+  const m = pathname.match(/^(\/(?:th|en)\/(?:[a-z]+|services\/all)\/\d+)\/[^/]+\/?$/);
+  if (!m) return null;
+  const dir = path.join(root, m[1]);
+  // Numeric children are subcategories, not slugs.
+  const slug = fs.existsSync(dir) && fs.readdirSync(dir).find((d) => !/^\d+$/.test(d) && d !== 'index.html');
+  return slug ? new Response(null, { status: 301, headers: { Location: `${m[1]}/${encodeURIComponent(slug)}/` } }) : null;
+}
+
 Bun.serve({
   port,
   async fetch(req, server) {
@@ -148,7 +158,7 @@ Bun.serve({
       return appointment(req, ip);
     }
     if (req.method !== 'GET' && req.method !== 'HEAD') return new Response('Method Not Allowed', { status: 405 });
-    return file(pathname) ?? new Response('Not Found', { status: 404 });
+    return file(pathname) ?? renamedSlug(pathname) ?? new Response('Not Found', { status: 404 });
   },
 });
 console.log(`Serving ${root} on :${port}`);

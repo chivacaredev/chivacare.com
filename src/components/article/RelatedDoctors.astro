@@ -1,7 +1,7 @@
 ---
 /**
  * Blog detail "related doctors and specialists" slider (legacy blog/views/detail.php .main-physical).
- * Matches teams whose proficient_{lang} LIKE '%tag%' for any comma-separated tag_{lang},
+ * Matches teams whose proficient_th LIKE '%tag%' for any comma-separated tag_th (Thai in both languages),
  * as teams_model::fetchTeamsAll($filter['tag']). An empty tag field matched every team in the legacy SQL.
  */
 import Carousel from '../Carousel.astro';
@@ -15,13 +15,13 @@ interface Props {
 
 const { lang, blog } = Astro.props;
 // Tags are trimmed (legacy kept the space after each comma, so only the first tag ever matched).
-const tags = pick(blog, 'tag', lang)
+const tags = pick(blog, 'tag', 'th')
   .split(',')
   .map((tag) => tag.trim().toLowerCase())
   .filter(Boolean);
 const teams = getTeams().filter((team) => {
   if (tags.length === 0) return true; // LIKE '%%'
-  const proficient = pick(team, 'proficient', lang).toLowerCase();
+  const proficient = pick(team, 'proficient', 'th').toLowerCase();
   return tags.some((tag) => proficient.includes(tag));
 });
 const detailHref = (team: Row) => (Number(team.category_id) === 1 ? url(lang, 'teams') : url(lang, `teams/detail/${team.id}`));

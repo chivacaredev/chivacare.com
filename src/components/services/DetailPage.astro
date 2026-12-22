@@ -29,7 +29,7 @@ const str = s(lang);
 const categoryId = Number(service.category_id);
 const title = pick(service, 'title', lang);
 const others = servicesOf({ categoryId, notId: Number(service.id), limit: 10 });
-const programs = programsFor(service, lang);
+const programs = programsFor(service);
 
 const category = getCategory(categoryId);
 const categoryName = pick(category, 'name', lang);

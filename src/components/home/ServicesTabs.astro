@@ -85,7 +85,7 @@ const tabStyles = [
                 </div>
                 {c.icon && (
                   <div class="px-6">
-                    <h4 class="mb-2.5 text-lg">{c.icon}</h4>
+                    <h4 class="mb-2.5 text-lg">{(lang === 'en' && c.icon_en) || c.icon}</h4>
                   </div>
                 )}
                 <div class="mt-4 px-6">
